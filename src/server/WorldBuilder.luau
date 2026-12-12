@@ -43,6 +43,7 @@ local function textOn(p: BasePart, faceId: Enum.NormalId, text: string, color: C
 	gui.Face = faceId
 	gui.PixelsPerStud = 40
 	gui.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
+	gui.LightInfluence = 0 -- readable at night
 	gui.Parent = p
 	local label = Instance.new("TextLabel")
 	label.Size = UDim2.fromScale(1, 1)
@@ -195,23 +196,8 @@ local function buildStage(): (Model, Model)
 	gui.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
 	gui.LightInfluence = 0
 	gui.Parent = canvas
-	if Config.MateoImage ~= "rbxassetid://0" and Config.MateoImage ~= "" then
-		local img = Instance.new("ImageLabel")
-		img.Size = UDim2.fromScale(1, 1)
-		img.BackgroundTransparency = 1
-		img.Image = Config.MateoImage
-		img.ScaleType = Enum.ScaleType.Fit
-		img.Parent = gui
-	else
-		local t = Instance.new("TextLabel")
-		t.Size = UDim2.fromScale(1, 1)
-		t.BackgroundTransparency = 1
-		t.TextColor3 = Color3.new(1, 1, 1)
-		t.TextScaled = true
-		t.Font = Enum.Font.FredokaOne
-		t.Text = "MATEO'S PICTURE GOES HERE\n(upload it and put its ID in Config.MateoImage)"
-		t.Parent = gui
-	end
+	-- the picture itself is drawn by each player's game (see client/Main and shared/PixelPicture)
+	gui.Name = "PictureGui"
 	for _, x in { -13.5, 13.5 } do
 		block("FramePillar", Vector3.new(1.5, p.Y + 13, 1.5), CFrame.new(x, (p.Y + 13) / 2, p.Z + 0.6), Color3.fromRGB(220, 175, 60), Enum.Material.Metal)
 	end
@@ -300,21 +286,104 @@ local function buildExit()
 	sign("Thanks for meeting Mateo!\nWant to do it again? The line starts at the back.", LineLayout.ExitSpot + Vector3.new(0, 0, 10), Vector3.new(0, 0, -1), 12, 4, Color3.fromRGB(40, 140, 80))
 end
 
+-- Night sky full of stars, with Jupiter (where Mateo is going) hanging in the sky.
 local function setLighting()
-	Lighting.ClockTime = 14.5
-	Lighting.Brightness = 2.5
-	Lighting.OutdoorAmbient = Color3.fromRGB(150, 150, 160)
+	Lighting.ClockTime = 0
+	Lighting.Brightness = 1
+	Lighting.Ambient = Color3.fromRGB(90, 90, 120)
+	Lighting.OutdoorAmbient = Color3.fromRGB(150, 150, 190)
+	Lighting.EnvironmentDiffuseScale = 0.5
 	Lighting.GlobalShadows = true
-	if not Lighting:FindFirstChildOfClass("Sky") then
-		local sky = Instance.new("Sky")
-		sky.Parent = Lighting
+	Lighting.FogEnd = 100000
+	for _, child in Lighting:GetChildren() do
+		if child:IsA("Atmosphere") or child:IsA("Sky") or child:IsA("Clouds") then
+			child:Destroy()
+		end
 	end
-	if not Lighting:FindFirstChildOfClass("Atmosphere") then
-		local atmo = Instance.new("Atmosphere")
-		atmo.Density = 0.25
-		atmo.Color = Color3.fromRGB(190, 215, 240)
-		atmo.Parent = Lighting
+	local sky = Instance.new("Sky")
+	sky.StarCount = 5000
+	sky.CelestialBodiesShown = true
+	sky.MoonAngularSize = 14
+	sky.Parent = Lighting
+	local bloom = Instance.new("BloomEffect")
+	bloom.Intensity = 0.6
+	bloom.Size = 30
+	bloom.Threshold = 1.6
+	bloom.Parent = Lighting
+end
+
+-- A banded planet built from stacked discs.
+local function planet(center: Vector3, radius: number, bands: { Color3 }, tilt: number): Model
+	local model = Instance.new("Model")
+	model.Name = "Planet"
+	local slices = 18
+	local thick = radius * 2 / slices
+	local base = CFrame.new(center) * CFrame.Angles(0, 0, math.rad(tilt))
+	for i = 0, slices - 1 do
+		local y = -radius + thick * (i + 0.5)
+		local r = math.sqrt(math.max(radius * radius - y * y, 1))
+		local disc = block("Band", Vector3.new(thick + 0.2, r * 2, r * 2), base * CFrame.new(0, y, 0) * CFrame.Angles(0, 0, math.rad(90)), bands[i % #bands + 1], Enum.Material.Neon, model)
+		disc.Shape = Enum.PartType.Cylinder
+		disc.CanCollide = false
+		disc.CastShadow = false
 	end
+	model.Parent = folder
+	return model
+end
+
+local function buildSpace()
+	-- Jupiter, with its big red spot
+	local jupiterAt = Vector3.new(-380, 320, -800)
+	planet(jupiterAt, 150, {
+		Color3.fromRGB(150, 110, 80), Color3.fromRGB(200, 170, 130), Color3.fromRGB(170, 120, 85),
+		Color3.fromRGB(215, 190, 155), Color3.fromRGB(140, 95, 70),
+	}, 12)
+	local spot = block("RedSpot", Vector3.new(30, 24, 30), CFrame.new(jupiterAt + Vector3.new(50, -40, 135)), Color3.fromRGB(170, 70, 50), Enum.Material.Neon)
+	spot.Shape = Enum.PartType.Ball
+	spot.CanCollide = false
+	-- a ringed planet
+	local ringedAt = Vector3.new(520, 260, -420)
+	planet(ringedAt, 60, { Color3.fromRGB(110, 140, 190), Color3.fromRGB(140, 170, 215) }, -20)
+	local ring = block("Ring", Vector3.new(2, 230, 230), CFrame.new(ringedAt) * CFrame.Angles(0, 0, math.rad(-20 + 90)), Color3.fromRGB(190, 180, 150), Enum.Material.Neon)
+	ring.Shape = Enum.PartType.Cylinder
+	ring.Transparency = 0.5
+	ring.CanCollide = false
+	-- a small red planet
+	planet(Vector3.new(250, 420, 600), 35, { Color3.fromRGB(190, 80, 50), Color3.fromRGB(160, 60, 40) }, 5)
+
+	-- lamps so the launch site isn't dark
+	local lampSpots = {
+		Vector3.new(-40, 0, -40), Vector3.new(40, 0, -40), Vector3.new(-40, 0, 0), Vector3.new(40, 0, 0),
+		Vector3.new(-40, 0, 32), Vector3.new(40, 0, 32), Vector3.new(0, 0, 46), Vector3.new(44, 0, -30),
+	}
+	for _, at in lampSpots do
+		block("LampPost", Vector3.new(0.8, 16, 0.8), CFrame.new(at + Vector3.new(0, 8, 0)), Color3.fromRGB(60, 60, 70), Enum.Material.Metal)
+		local bulb = block("Lamp", Vector3.new(2.2, 2.2, 2.2), CFrame.new(at + Vector3.new(0, 16.5, 0)), Color3.fromRGB(255, 230, 170), Enum.Material.Neon)
+		bulb.Shape = Enum.PartType.Ball
+		local light = Instance.new("PointLight")
+		light.Range = 45
+		light.Brightness = 1.6
+		light.Color = Color3.fromRGB(255, 225, 180)
+		light.Shadows = false
+		light.Parent = bulb
+	end
+	-- spotlights on the stage and the picture
+	for _, x in { -14, 14 } do
+		local holder = block("StageLight", Vector3.new(1.5, 1.5, 1.5), CFrame.lookAt(Vector3.new(x, 14, -40), Vector3.new(0, 8, -58)), Color3.fromRGB(40, 40, 45), Enum.Material.Metal)
+		local spotLight = Instance.new("SpotLight")
+		spotLight.Range = 40
+		spotLight.Angle = 50
+		spotLight.Brightness = 3
+		spotLight.Face = Enum.NormalId.Front
+		spotLight.Parent = holder
+	end
+	-- the rocket glows a little
+	local rocketLight = block("PadLight", Vector3.new(1, 1, 1), CFrame.new(LineLayout.RocketBase + Vector3.new(0, 6, -20)), Color3.new(1, 1, 1), Enum.Material.Neon)
+	rocketLight.Transparency = 1
+	local pl = Instance.new("PointLight")
+	pl.Range = 60
+	pl.Brightness = 2
+	pl.Parent = rocketLight
 end
 
 function WorldBuilder.build(): World
@@ -343,6 +412,7 @@ function WorldBuilder.build(): World
 	local facts = buildFactsScreen()
 	local rocket = buildRocket()
 	buildExit()
+	buildSpace()
 
 	local fans = Instance.new("Folder")
 	fans.Name = "Fans"

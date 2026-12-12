@@ -5,6 +5,8 @@ everyone wants to meet him before he goes. Wait in a long, winding line at the l
 site, kill time with jokes and dances, survive the line events, and when you finally
 reach the front... something ridiculous happens.
 
+- A night-time launch site under a starry sky, with Jupiter hanging overhead
+- Mateo's picture on a giant gold frame on the stage
 - A winding theme-park line with velvet ropes, joke signs and a "Mateo Facts" screen
 - About 45 pretend fans in line with you, chatting and holding signs (and a pigeon who cuts)
 - Random line events: tissue breaks, "Mission Control speeds things up", space snack drops
@@ -60,22 +62,17 @@ That's normal.
 button inside Studio gives it to you for free, so you can try everything. That never
 happens in a published game.
 
-## Part 3: Add Mateo's picture
+## Part 3: Mateo's picture
 
-Roblox checks every image you upload, so the picture has to go through your account.
-A copy is in this repo at `assets/Mateo.png`.
+Mateo's picture is already in the game: it's drawn out of thousands of tiny colored
+squares (`src/shared/MateoPixels.luau`), so you don't have to upload anything.
 
-1. In Studio, open **View > Asset Manager**.
-2. Click **Bulk Import** (the up-arrow button) and pick `assets/Mateo.png`.
-3. Wait for it to finish (Roblox reviews it, usually a few minutes).
-4. Right-click the image in Asset Manager and choose **Copy ID to Clipboard**.
-5. Open `src/shared/Config.luau` and paste it into this line:
-   `Config.MateoImage = "rbxassetid://PASTE_THE_NUMBER_HERE"`
-6. Save. The picture now shows on the big golden frame on the stage, and during
-   the meeting with Mateo.
+**Want it sharper?** Upload `assets/Mateo.png` in Studio (**View > Asset Manager >
+Bulk Import**), right-click it, **Copy ID to Clipboard**, and paste it into
+`Config.MateoImage = "rbxassetid://PASTE_THE_NUMBER_HERE"`. The game then uses the real
+image. (Roblox reviews uploads and sometimes rejects realistic photos of people.)
 
-If the frame stays empty, the image is still being reviewed, or it was rejected
-(Roblox sometimes rejects realistic photos of people).
+**Changed the picture?** Replace `assets/Mateo.png` and run `python3 tools/gen_pixels.py`.
 
 ## Part 4: Publish to Roblox
 
@@ -110,6 +107,7 @@ src/
     Config.luau            line speed, prices, Robux IDs, Mateo's picture ID
     Text.luau              every joke, fact, line event and ending (add your own!)
     LineLayout.luau        where the line, stage and rocket are
+    PixelPicture.luau      draws Mateo's picture (MateoPixels.luau is generated)
     CharacterBuilder.luau  builds the fans, the pigeon, Mateo's statue and his dad
   server/
     Main.server.luau       starts everything, the "Met Mateo" head tag
@@ -120,7 +118,9 @@ src/
   client/
     Main.client.luau       the screen: place in line, buttons, meeting scene
 assets/
-  Mateo.png              the picture to upload (Part 3)
+  Mateo.png              Mateo's picture (Part 3)
+tools/
+  gen_pixels.py          turns Mateo.png into MateoPixels.luau
 ```
 
 **Make the line faster or slower:** change `Config.ServeSeconds` (seconds per person)

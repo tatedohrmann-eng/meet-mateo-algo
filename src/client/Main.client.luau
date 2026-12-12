@@ -10,6 +10,7 @@ local Config = require(Shared.Config)
 local Text = require(Shared.Text)
 local LineLayout = require(Shared.LineLayout)
 local Remotes = require(Shared.Remotes)
+local PixelPicture = require(Shared.PixelPicture)
 
 local player = Players.LocalPlayer
 local camera = workspace.CurrentCamera
@@ -285,26 +286,23 @@ frame.Parent = overlay
 local aspect = Instance.new("UIAspectRatioConstraint")
 aspect.AspectRatio = 1
 aspect.Parent = frame
-local picture: GuiObject
-if Config.MateoImage ~= "rbxassetid://0" and Config.MateoImage ~= "" then
-	local img = Instance.new("ImageLabel")
-	img.Image = Config.MateoImage
-	img.ScaleType = Enum.ScaleType.Fit
-	img.BackgroundColor3 = Color3.fromRGB(20, 20, 30)
-	picture = img
-else
-	local t = Instance.new("TextLabel")
-	t.Text = "(Mateo's picture shows here once you add it, see README)"
-	t.TextScaled = true
-	t.Font = Enum.Font.FredokaOne
-	t.TextColor3 = Color3.new(1, 1, 1)
-	t.BackgroundColor3 = Color3.fromRGB(20, 20, 30)
-	picture = t
-end
+local picture = Instance.new("Frame")
+picture.BackgroundColor3 = Color3.fromRGB(20, 20, 30)
+picture.BorderSizePixel = 0
 picture.Size = UDim2.new(1, -16, 1, -16)
 picture.Position = UDim2.fromOffset(8, 8)
 picture.ZIndex = 12
+picture.ClipsDescendants = true
 picture.Parent = frame
+PixelPicture.draw(picture, 12)
+
+-- Mateo's picture on the big gold frame on the stage
+task.spawn(function()
+	local site = workspace:WaitForChild("LaunchSite")
+	local canvas = site:WaitForChild("Picture")
+	local surface = canvas:WaitForChild("PictureGui")
+	PixelPicture.draw(surface, 1)
+end)
 
 local dialog = Instance.new("Frame")
 dialog.Size = UDim2.new(0.7, 0, 0, 120)
