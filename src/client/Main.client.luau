@@ -4,6 +4,7 @@
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
+local RunService = game:GetService("RunService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared.Config)
@@ -203,6 +204,12 @@ local function formatTime(seconds: number): string
 	return string.format("%d:%02d", seconds // 60, seconds % 60)
 end
 
+-- A Robux item shows only once its ID is set in Config (or for free testing in Studio).
+local function onSale(key: string): boolean
+	local info = Config.Products[key] or Config.GamePasses[key]
+	return info.id ~= 0 or (Config.StudioFreePurchases and RunService:IsStudio())
+end
+
 local function refresh()
 	local inLine = player:GetAttribute("InLine") == true
 	local meeting = player:GetAttribute("Meeting") == true
@@ -223,10 +230,10 @@ local function refresh()
 	joinButton.Visible = not inLine and not meeting
 	leaveButton.Visible = inLine
 	bribeButton.Visible = inLine
-	skip10.Visible = not meeting
-	skipFront.Visible = not meeting
-	vipButton.Visible = not myData.passes.VIP
-	doubleButton.Visible = not myData.passes.DoublePatience
+	skip10.Visible = not meeting and onSale("Skip10")
+	skipFront.Visible = not meeting and onSale("SkipToFront")
+	vipButton.Visible = not myData.passes.VIP and onSale("VIP")
+	doubleButton.Visible = not myData.passes.DoublePatience and onSale("DoublePatience")
 	bar.Visible = not meeting
 end
 
