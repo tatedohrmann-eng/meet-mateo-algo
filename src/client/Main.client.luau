@@ -127,35 +127,6 @@ layout.Padding = UDim.new(0, 8)
 layout.SortOrder = Enum.SortOrder.LayoutOrder
 layout.Parent = bar
 
-local shop = Instance.new("Frame")
-shop.Size = UDim2.new(0, 170, 0, 230)
-shop.Position = UDim2.new(1, -180, 0.5, -115)
-shop.BackgroundTransparency = 1
-shop.Parent = gui
-local shopLayout = Instance.new("UIListLayout")
-shopLayout.Padding = UDim.new(0, 8)
-shopLayout.SortOrder = Enum.SortOrder.LayoutOrder
-shopLayout.Parent = shop
-
-local function robuxText(key: string): string
-	local info = Config.Products[key] or Config.GamePasses[key]
-	return info.name .. "  R$" .. info.priceHint
-end
-
-local function shopButton(key: string, color: Color3, order: number): TextButton
-	local b = button(shop, robuxText(key), color, function()
-		Remotes.event("Buy"):FireServer(key)
-	end)
-	b.Size = UDim2.new(1, 0, 0, 48)
-	b.LayoutOrder = order
-	return b
-end
-
-local skip10 = shopButton("Skip10", Color3.fromRGB(40, 170, 90), 1)
-local skipFront = shopButton("SkipToFront", Color3.fromRGB(230, 140, 30), 2)
-local vipButton = shopButton("VIP", Color3.fromRGB(200, 160, 30), 3)
-local doubleButton = shopButton("DoublePatience", Color3.fromRGB(120, 80, 210), 4)
-
 local danceButton = button(bar, "Dance", Color3.fromRGB(70, 130, 230), function()
 	local char = player.Character
 	local hum = char and char:FindFirstChildOfClass("Humanoid")
@@ -210,6 +181,237 @@ local function onSale(key: string): boolean
 	return info.id ~= 0 or (Config.StudioFreePurchases and RunService:IsStudio())
 end
 
+
+local function buy(key: string)
+	Remotes.event("Buy"):FireServer(key)
+end
+
+local GOLD = Color3.fromRGB(255, 196, 40)
+local GREEN = Color3.fromRGB(40, 170, 90)
+
+-- Big STORE button on the left side
+local storeButton = button(gui, "STORE", GOLD, function() end)
+storeButton.Size = UDim2.fromOffset(150, 70)
+storeButton.Position = UDim2.new(0, 14, 0.5, -35)
+storeButton.TextColor3 = Color3.fromRGB(60, 30, 0)
+task.spawn(function()
+	while true do
+		TweenService:Create(storeButton, TweenInfo.new(0.6), { Size = UDim2.fromOffset(162, 76) }):Play()
+		task.wait(0.6)
+		TweenService:Create(storeButton, TweenInfo.new(0.6), { Size = UDim2.fromOffset(150, 70) }):Play()
+		task.wait(0.6)
+	end
+end)
+
+-- Quick skip buttons, shown while you're in line
+local quick = Instance.new("Frame")
+quick.Size = UDim2.new(0, 520, 0, 52)
+quick.Position = UDim2.new(0.5, -260, 1, -124)
+quick.BackgroundTransparency = 1
+quick.Parent = gui
+local quickLayout = Instance.new("UIListLayout")
+quickLayout.FillDirection = Enum.FillDirection.Horizontal
+quickLayout.HorizontalAlignment = Enum.HorizontalAlignment.Center
+quickLayout.Padding = UDim.new(0, 8)
+quickLayout.Parent = quick
+local quickKeys = { "Skip5", "Skip10", "Skip25", "SkipToFront" }
+local quickButtons: { [string]: TextButton } = {}
+for i, key in quickKeys do
+	local info = Config.Products[key]
+	local b = button(quick, info.name .. "\nR$ " .. info.priceHint, if key == "SkipToFront" then Color3.fromRGB(230, 120, 30) else GREEN, function()
+		buy(key)
+	end)
+	b.Size = UDim2.new(0, 122, 1, 0)
+	b.LayoutOrder = i
+	quickButtons[key] = b
+end
+
+-- The store window
+local storePanel = Instance.new("Frame")
+storePanel.Size = UDim2.fromOffset(640, 440)
+storePanel.Position = UDim2.new(0.5, -320, 0.5, -220)
+storePanel.BackgroundColor3 = Color3.fromRGB(18, 22, 50)
+storePanel.Visible = false
+storePanel.ZIndex = 20
+storePanel.Parent = gui
+corner(storePanel, 18)
+local storeStroke = Instance.new("UIStroke")
+storeStroke.Color = GOLD
+storeStroke.Thickness = 3
+storeStroke.Parent = storePanel
+local title = label(storePanel, "MATEO STORE", UDim2.new(1, -120, 0, 44), UDim2.fromOffset(20, 10), GOLD)
+title.TextXAlignment = Enum.TextXAlignment.Left
+title.ZIndex = 21
+local close = button(storePanel, "X", Color3.fromRGB(200, 50, 60), function()
+	storePanel.Visible = false
+end)
+close.Size = UDim2.fromOffset(44, 44)
+close.Position = UDim2.new(1, -56, 0, 10)
+close.ZIndex = 21
+
+local tabs = Instance.new("Frame")
+tabs.Size = UDim2.new(1, -40, 0, 40)
+tabs.Position = UDim2.fromOffset(20, 62)
+tabs.BackgroundTransparency = 1
+tabs.ZIndex = 21
+tabs.Parent = storePanel
+local tabLayout = Instance.new("UIListLayout")
+tabLayout.FillDirection = Enum.FillDirection.Horizontal
+tabLayout.Padding = UDim.new(0, 8)
+tabLayout.SortOrder = Enum.SortOrder.LayoutOrder
+tabLayout.Parent = tabs
+
+local list = Instance.new("ScrollingFrame")
+list.Size = UDim2.new(1, -40, 1, -122)
+list.Position = UDim2.fromOffset(20, 112)
+list.BackgroundTransparency = 1
+list.ScrollBarThickness = 8
+list.AutomaticCanvasSize = Enum.AutomaticSize.Y
+list.CanvasSize = UDim2.new()
+list.ZIndex = 21
+list.Parent = storePanel
+local listLayout = Instance.new("UIListLayout")
+listLayout.Padding = UDim.new(0, 8)
+listLayout.SortOrder = Enum.SortOrder.LayoutOrder
+listLayout.Parent = list
+
+local currentTab = "skip"
+
+local function itemsFor(tab: string): { { key: string, info: any, pass: boolean } }
+	local out = {}
+	if tab == "pass" then
+		for key, info in Config.GamePasses do
+			table.insert(out, { key = key, info = info, pass = true })
+		end
+	else
+		for key, info in Config.Products do
+			if info.kind == tab then
+				table.insert(out, { key = key, info = info, pass = false })
+			end
+		end
+	end
+	table.sort(out, function(a, b)
+		return a.info.order < b.info.order
+	end)
+	return out
+end
+
+local function drawList()
+	for _, child in list:GetChildren() do
+		if child:IsA("Frame") then
+			child:Destroy()
+		end
+	end
+	for i, item in itemsFor(currentTab) do
+		local card = Instance.new("Frame")
+		card.Size = UDim2.new(1, -12, 0, 74)
+		card.BackgroundColor3 = Color3.fromRGB(35, 42, 85)
+		card.LayoutOrder = i
+		card.ZIndex = 22
+		card.Parent = list
+		corner(card, 12)
+		local name = label(card, item.info.name, UDim2.new(1, -190, 0, 32), UDim2.fromOffset(14, 6), Color3.new(1, 1, 1))
+		name.TextXAlignment = Enum.TextXAlignment.Left
+		name.ZIndex = 23
+		local about = label(card, item.info.about, UDim2.new(1, -190, 0, 26), UDim2.fromOffset(14, 40), Color3.fromRGB(180, 200, 255))
+		about.TextXAlignment = Enum.TextXAlignment.Left
+		about.Font = Enum.Font.GothamMedium
+		about.ZIndex = 23
+		local owned = item.pass and myData.passes[item.key]
+		local available = onSale(item.key)
+		local text = if owned then "OWNED" elseif available then "R$ " .. item.info.priceHint else "Soon"
+		local b = button(card, text, if owned or not available then Color3.fromRGB(90, 90, 110) else GREEN, function()
+			if not owned and available then
+				buy(item.key)
+			end
+		end)
+		b.Size = UDim2.fromOffset(150, 54)
+		b.Position = UDim2.new(1, -164, 0, 10)
+		b.ZIndex = 23
+	end
+end
+
+local tabDefs = { { "skip", "Skip the Line" }, { "pass", "Passes" }, { "tip", "Tip Mateo" } }
+local tabButtons = {}
+for i, def in tabDefs do
+	local b = button(tabs, def[2], Color3.fromRGB(60, 70, 130), function()
+		currentTab = def[1]
+		for id, tb in tabButtons do
+			tb.BackgroundColor3 = if id == currentTab then GOLD else Color3.fromRGB(60, 70, 130)
+		end
+		drawList()
+	end)
+	b.Size = UDim2.new(0, 190, 1, 0)
+	b.LayoutOrder = i
+	b.ZIndex = 22
+	tabButtons[def[1]] = b
+end
+tabButtons.skip.BackgroundColor3 = GOLD
+
+local function openStore(tab: string?)
+	if tab then
+		currentTab = tab
+		for id, tb in tabButtons do
+			tb.BackgroundColor3 = if id == currentTab then GOLD else Color3.fromRGB(60, 70, 130)
+		end
+	end
+	drawList()
+	storePanel.Visible = true
+end
+storeButton.Activated:Connect(function()
+	if storePanel.Visible then
+		storePanel.Visible = false
+	else
+		openStore()
+	end
+end)
+
+local function anyOnSale(): boolean
+	for key in Config.Products do
+		if onSale(key) then
+			return true
+		end
+	end
+	for key in Config.GamePasses do
+		if onSale(key) then
+			return true
+		end
+	end
+	return false
+end
+
+local function refreshStore(inLine: boolean, meeting: boolean)
+	storeButton.Visible = anyOnSale() and not meeting
+	quick.Visible = inLine and not meeting
+	for key, b in quickButtons do
+		b.Visible = onSale(key)
+	end
+	if storePanel.Visible then
+		drawList()
+	end
+	if meeting then
+		storePanel.Visible = false
+	end
+end
+
+-- When you join the line, offer a skip (once per time in line)
+local offerShown = false
+player:GetAttributeChangedSignal("InLine"):Connect(function()
+	if player:GetAttribute("InLine") then
+		if not offerShown and anyOnSale() then
+			offerShown = true
+			task.delay(1.5, function()
+				if player:GetAttribute("InLine") then
+					local place = player:GetAttribute("Place") or 0
+					showBanner("You're #" .. tostring(place) .. " in line. Short on time? Open the STORE to skip ahead!")
+				end
+			end)
+		end
+	else
+		offerShown = false
+	end
+end)
+
 local function refresh()
 	local inLine = player:GetAttribute("InLine") == true
 	local meeting = player:GetAttribute("Meeting") == true
@@ -230,10 +432,7 @@ local function refresh()
 	joinButton.Visible = not inLine and not meeting
 	leaveButton.Visible = inLine
 	bribeButton.Visible = inLine
-	skip10.Visible = not meeting and onSale("Skip10")
-	skipFront.Visible = not meeting and onSale("SkipToFront")
-	vipButton.Visible = not myData.passes.VIP and onSale("VIP")
-	doubleButton.Visible = not myData.passes.DoublePatience and onSale("DoublePatience")
+	refreshStore(inLine, meeting)
 	bar.Visible = not meeting
 end
 

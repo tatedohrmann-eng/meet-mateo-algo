@@ -194,13 +194,29 @@ function LineService.skip(player: Player, by: number): boolean
 end
 
 local function grantProduct(player: Player, key: string): boolean
-	if key == "Skip10" then
-		LineService.skip(player, 10)
-		Banner:FireClient(player, "You skipped 10 spots! The people behind you are not happy.")
+	local info = Config.Products[key]
+	if not info then
+		return false
+	end
+	if info.kind == "skip" then
+		LineService.skip(player, info.amount)
+		if info.amount == math.huge then
+			Banner:FireAllClients(player.DisplayName .. " skipped to the FRONT of the line!")
+		else
+			Banner:FireAllClients(player.DisplayName .. " skipped " .. info.amount .. " spots!")
+		end
 		return true
-	elseif key == "SkipToFront" then
-		LineService.skip(player, math.huge)
-		Banner:FireClient(player, "Straight to the front! Mateo is ready for you.")
+	elseif info.kind == "tip" then
+		local data = DataService.get(player)
+		if data then
+			data.tipped += info.amount
+			DataService.touch(player)
+		end
+		Banner:FireAllClients(player.DisplayName .. " tipped Mateo " .. info.amount .. " Robux! Mateo: *sniff* THANK YOU!")
+		local mh = head(world.mateo)
+		if mh then
+			CharacterBuilder.say(mh, "Thank you " .. player.DisplayName .. "!! *happy sobbing*", 4)
+		end
 		return true
 	end
 	return false
@@ -403,8 +419,12 @@ function LineService.start(builtWorld: any)
 		lastJoke[player] = now()
 		local char = player.Character
 		local h = char and char:FindFirstChild("Head") :: BasePart?
+		local joke = Text.Jokes[rng:NextInteger(1, #Text.Jokes)]
 		if h then
-			CharacterBuilder.say(h, Text.Jokes[rng:NextInteger(1, #Text.Jokes)], 5)
+			CharacterBuilder.say(h, joke, 5)
+		end
+		if ShopService.owns(player, "Megaphone") then
+			Banner:FireAllClients("[MEGAPHONE] " .. player.DisplayName .. ": " .. joke)
 		end
 	end)
 

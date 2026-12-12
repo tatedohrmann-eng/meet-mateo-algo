@@ -13,6 +13,7 @@ export type PlayerData = {
 	meets: number,
 	souvenirs: { [string]: boolean },
 	testPasses: { [string]: boolean }, -- passes "bought" for free while testing in Studio
+	tipped: number, -- Robux tipped to Mateo
 }
 
 local DataService = {}
@@ -31,7 +32,7 @@ local function key(player: Player): string
 end
 
 local function fresh(): PlayerData
-	return { patience = 0, meets = 0, souvenirs = {}, testPasses = {} }
+	return { patience = 0, meets = 0, souvenirs = {}, testPasses = {}, tipped = 0 }
 end
 
 function DataService.get(player: Player): PlayerData?
@@ -49,6 +50,7 @@ function DataService.load(player: Player)
 		if success and type(result) == "table" then
 			data.patience = tonumber(result.patience) or 0
 			data.meets = tonumber(result.meets) or 0
+			data.tipped = tonumber(result.tipped) or 0
 			if type(result.souvenirs) == "table" then
 				data.souvenirs = result.souvenirs
 			end
@@ -89,7 +91,7 @@ function DataService.save(player: Player)
 	if not data or not canSave[player] or not store then
 		return
 	end
-	local payload = { patience = math.floor(data.patience), meets = data.meets, souvenirs = data.souvenirs }
+	local payload = { patience = math.floor(data.patience), meets = data.meets, souvenirs = data.souvenirs, tipped = data.tipped }
 	local ok, err = pcall(function()
 		(store :: DataStore):SetAsync(key(player), payload)
 	end)

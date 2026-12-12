@@ -14,7 +14,8 @@ reach the front... something ridiculous happens.
 - 6 different endings when you meet Mateo, each gives a **souvenir** to collect (6 total).
   The rarest one launches the rocket for the whole server to watch
 - A "Met Mateo x3" tag over your head
-- **Robux items:** Skip 10 Spots, Skip to the Front, VIP Launch Pass, 2x Patience
+- **A big Robux store:** 4 skip sizes (5, 10, 25, to the front), VIP Launch Pass, Astronaut Suit,
+  2x Patience, Megaphone, and a Tip Mateo jar (tips are announced to the whole server)
 - Free in-game way to move up: **Bribe** the person ahead with 150 patience points
 
 ---
@@ -85,14 +86,15 @@ Mateo's photo is uploaded to your Roblox account (Image ID `105009743242993`) an
 
 ### Set up the Robux items (to earn money)
 
-1. On the Creator Dashboard, open your game, then **Monetization > Passes**.
-   Create **VIP Launch Pass** and **2x Patience**. Upload any image, set them
-   **On Sale** with a price (suggested prices are the `priceHint`s in `Config.luau`).
-2. Copy each pass's ID (the number in its URL) into the matching `id = 0` in
-   `Config.GamePasses`.
-3. Under **Monetization > Developer Products**, create **Skip 10 Spots** and
-   **Skip to the Front**. Copy their IDs into `Config.Products`.
-4. Save, let Rojo sync, publish again.
+The store has 4 passes and 7 products. Each one only shows in the live game once its
+real ID is in `src/shared/Config.luau` (in Studio they're always free to test).
+
+1. On the Creator Dashboard, open your game, then **Monetization > Passes**. Create:
+   VIP Launch Pass, Astronaut Suit, 2x Patience, Megaphone. Set each **On Sale** at its
+   `priceHint`, and copy its ID into `Config.GamePasses`.
+2. Under **Monetization > Developer Products**, create: Skip 5 / 10 / 25 Spots, Skip to the
+   Front, Tip Mateo 10 / 50 / 250. Copy each ID into `Config.Products`.
+3. Save, let Rojo sync, publish again.
 
 Roblox takes a cut of each sale and pays you in Robux. Your account needs to be 13+
 and follow Roblox's monetization rules.
