@@ -38,7 +38,7 @@ Config.DataStoreName = "MeetMateo_v1"
 -- Mateo's picture -----------------------------------------------------------
 -- Upload your picture of Mateo to Roblox (see README, "Add Mateo's picture"), then put
 -- its ID here, like "rbxassetid://1234567890". While it's 0 the frame shows a placeholder.
-Config.MateoImage = "rbxassetid://0"
+Config.MateoImage = "rbxassetid://105009743242993"
 
 -- Mateo's statue look (colors) ----------------------------------------------------
 Config.Look = {

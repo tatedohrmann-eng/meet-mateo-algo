@@ -64,15 +64,15 @@ happens in a published game.
 
 ## Part 3: Mateo's picture
 
-Mateo's picture is already in the game: it's drawn out of thousands of tiny colored
-squares (`src/shared/MateoPixels.luau`), so you don't have to upload anything.
+Mateo's photo is uploaded to your Roblox account (Image ID `105009743242993`) and set in
+`Config.MateoImage`. It shows on the big gold frame on the stage and when you meet Mateo.
 
-**Want it sharper?** Upload `assets/Mateo.png` in Studio (**View > Asset Manager >
-Bulk Import**), right-click it, **Copy ID to Clipboard**, and paste it into
-`Config.MateoImage = "rbxassetid://PASTE_THE_NUMBER_HERE"`. The game then uses the real
-image. (Roblox reviews uploads and sometimes rejects realistic photos of people.)
-
-**Changed the picture?** Replace `assets/Mateo.png` and run `python3 tools/gen_pixels.py`.
+- Roblox reviews every upload. If the frame looks blank, it's still being reviewed
+  (usually a few minutes), or it was rejected. Check it in Studio's **Window > Asset Manager**.
+- **Changing the picture:** upload the new one in Asset Manager (**Import**), right-click it,
+  **Copy ID to Clipboard**, and paste the number into `Config.MateoImage`.
+- **Backup:** if you set `Config.MateoImage = "rbxassetid://0"`, the game draws a pixel version
+  of `assets/Mateo.png` instead (made by `python3 tools/gen_pixels.py`), no upload needed.
 
 ## Part 4: Publish to Roblox
 
