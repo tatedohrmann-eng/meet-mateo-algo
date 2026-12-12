@@ -22,20 +22,20 @@ Config.StudioFreePurchases = true
 
 -- order = where it shows in the store. priceHint = the price to set on the Creator Dashboard.
 Config.GamePasses = {
-	VIP = { id = 0, order = 1, name = "VIP Launch Pass", priceHint = 149, about = "Every time you join, start 15 spots closer. Gold VIP tag." },
-	AstronautSuit = { id = 0, order = 2, name = "Astronaut Suit", priceHint = 99, about = "Wear a shiny space helmet and suit, just like Mateo." },
-	DoublePatience = { id = 0, order = 3, name = "2x Patience", priceHint = 49, about = "Earn double patience points forever." },
-	Megaphone = { id = 0, order = 4, name = "Megaphone", priceHint = 49, about = "Your jokes show up on everyone's screen." },
+	VIP = { id = 2122304901, order = 1, name = "VIP Launch Pass", priceHint = 149, about = "Every time you join, start 15 spots closer. Gold VIP tag." },
+	AstronautSuit = { id = 2120330962, order = 2, name = "Astronaut Suit", priceHint = 99, about = "Wear a shiny space helmet and suit, just like Mateo." },
+	DoublePatience = { id = 2121428924, order = 3, name = "2x Patience", priceHint = 49, about = "Earn double patience points forever." },
+	Megaphone = { id = 2121668850, order = 4, name = "Megaphone", priceHint = 49, about = "Your jokes show up on everyone's screen." },
 }
 
 Config.Products = {
-	Skip5 = { id = 0, order = 1, kind = "skip", amount = 5, name = "Skip 5 Spots", priceHint = 10, about = "Jump ahead 5 people." },
-	Skip10 = { id = 0, order = 2, kind = "skip", amount = 10, name = "Skip 10 Spots", priceHint = 19, about = "Jump ahead 10 people." },
-	Skip25 = { id = 0, order = 3, kind = "skip", amount = 25, name = "Skip 25 Spots", priceHint = 39, about = "Jump ahead 25 people." },
-	SkipToFront = { id = 0, order = 4, kind = "skip", amount = math.huge, name = "Skip to the Front", priceHint = 79, about = "Go straight to the front and meet Mateo next." },
-	TipSmall = { id = 0, order = 5, kind = "tip", amount = 10, name = "Tip Mateo 10", priceHint = 10, about = "Say thanks. Everyone sees your tip!" },
-	TipMedium = { id = 0, order = 6, kind = "tip", amount = 50, name = "Tip Mateo 50", priceHint = 50, about = "A big thank you. Everyone sees your tip!" },
-	TipBig = { id = 0, order = 7, kind = "tip", amount = 250, name = "Tip Mateo 250", priceHint = 250, about = "Mega supporter! Everyone sees your tip!" },
+	Skip5 = { id = 3743685936, order = 1, kind = "skip", amount = 5, name = "Skip 5 Spots", priceHint = 10, about = "Jump ahead 5 people." },
+	Skip10 = { id = 3743686562, order = 2, kind = "skip", amount = 10, name = "Skip 10 Spots", priceHint = 19, about = "Jump ahead 10 people." },
+	Skip25 = { id = 3743687043, order = 3, kind = "skip", amount = 25, name = "Skip 25 Spots", priceHint = 39, about = "Jump ahead 25 people." },
+	SkipToFront = { id = 3743687468, order = 4, kind = "skip", amount = math.huge, name = "Skip to the Front", priceHint = 79, about = "Go straight to the front and meet Mateo next." },
+	TipSmall = { id = 3743687918, order = 5, kind = "tip", amount = 10, name = "Tip Mateo 10", priceHint = 10, about = "Say thanks. Everyone sees your tip!" },
+	TipMedium = { id = 3743688251, order = 6, kind = "tip", amount = 50, name = "Tip Mateo 50", priceHint = 50, about = "A big thank you. Everyone sees your tip!" },
+	TipBig = { id = 3743688501, order = 7, kind = "tip", amount = 250, name = "Tip Mateo 250", priceHint = 250, about = "Mega supporter! Everyone sees your tip!" },
 }
 
 Config.VipSkip = 15
